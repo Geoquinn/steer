@@ -24,7 +24,7 @@ A length-one character string.
 
 ``` r
 cat(steer_codebook_text(steer_codebook(steer_codebook_template())))
-#> 1) General: A generic evaluative statement with no more specific reason.
-#> 2) Policy: Any reference to a policy position, issue stand or programme.
-#> 3) Personality: Any reference to the candidate's character, ability or temperament.
+#> 1) General: A generic evaluative statement giving no more specific reason.
+#> 2) Policy: Any reference to a policy, rule, programme or institutional decision.
+#> 3) Personality: Any reference to an individual's character, ability or temperament.
 ```

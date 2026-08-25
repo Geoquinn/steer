@@ -5,6 +5,7 @@
 <url><loc>https://Geoquinn.github.io/steer/PUBLISH.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/articles/index.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/articles/steer.html</loc></url>
+<url><loc>https://Geoquinn.github.io/steer/articles/your-own-text.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/authors.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/index.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/news/index.html</loc></url>
@@ -12,7 +13,7 @@
 <url><loc>https://Geoquinn.github.io/steer/reference/mock_extract_field.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer-package.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_agreement.html</loc></url>
-<url><loc>https://Geoquinn.github.io/steer/reference/steer_archived_validation.html</loc></url>
+<url><loc>https://Geoquinn.github.io/steer/reference/steer_anes_validation.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_call.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_check_provider.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_classify.html</loc></url>
@@ -37,7 +38,7 @@
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_prompt_system.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_provider.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_provider_mock.html</loc></url>
-<url><loc>https://Geoquinn.github.io/steer/reference/steer_read_unified.html</loc></url>
+<url><loc>https://Geoquinn.github.io/steer/reference/steer_read_anes.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_reliability.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_request.html</loc></url>
 <url><loc>https://Geoquinn.github.io/steer/reference/steer_schema_classify.html</loc></url>

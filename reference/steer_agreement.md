@@ -1,11 +1,11 @@
 # Multi-label agreement between two sets of codes
 
-Open-ended coding is a multi-label problem: one response can carry a
-policy reason, a character judgment and a comparison to the other
-candidate at once. Single-label statistics do not apply, so
+Open-ended coding is a multi-label problem: one passage can carry a
+complaint about pay, a judgment about a manager and a reference to
+workload at once. Single-label statistics do not apply, so
 `steer_agreement()` reports the family of measures that do, computed by
 one implementation used at every stage of the workflow – human against
-human, model against the reconciled standard, and the finished database
+human, model against the reconciled standard, and the finished corpus
 against held-out human coding.
 
 ## Usage

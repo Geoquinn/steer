@@ -1,10 +1,9 @@
 # Define a coding task
 
-A task is everything that varies between the questions sharing one
-codebook. In the ANES design that is four tasks – likes and dislikes for
-each of two candidates – differing only in their wording and their
-boundary rules. Four near-identical scripts collapse into four short
-task objects.
+A task is everything that varies between the prompts sharing one
+codebook: the question the text answers, and the boundary rules specific
+to it. Several near-identical scripts collapse into several short task
+objects.
 
 ## Usage
 
@@ -16,12 +15,13 @@ steer_task(name, question, rules = "", seed_log = NULL, focus = "")
 
 - name:
 
-  Short identifier, e.g. `"Harris Likes"`.
+  Short identifier, e.g. `"Reasons for leaving"`.
 
 - question:
 
-  The survey question in plain words. Appears in the prompt so the model
-  knows what the text is answering.
+  The prompt the text is responding to, in plain words – a survey item,
+  an interview question, a review form's field label. Appears in the
+  request so the model knows what it is reading.
 
 - rules:
 
@@ -48,12 +48,12 @@ An object of class `steer_task`.
 
 ``` r
 steer_task(
-  name = "Harris Likes",
-  question = "What is it that you like about Kamala Harris?",
-  rules = "- Treat 'not Trump' as a comparative reason, not a general one."
+  name = "Reasons for leaving",
+  question = "Why did you decide to leave your last job?",
+  rules = "- 'No room to grow' is progression, not management."
 )
 #> 
-#> ── steer task "Harris Likes" 
-#> What is it that you like about Kamala Harris?
+#> ── steer task "Reasons for leaving" 
+#> Why did you decide to leave your last job?
 #> 1 condition-specific rule
 ```

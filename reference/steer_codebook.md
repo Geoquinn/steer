@@ -1,9 +1,10 @@
 # Create a codebook
 
 A codebook is the fixed, theory-driven scheme the model is asked to
-apply. It is the one object that changes between election years – 35
-topic codes in the 2020 ANES scheme, 43 in 2024 – so everything
-downstream reads the label space from here rather than hard-coding it.
+apply: the categories you would hand a human coder, written out so a
+model can read them. It is the object most likely to differ between two
+studies, or between two waves of the same one, so everything downstream
+reads the label space from here rather than hard-coding it.
 
 ## Usage
 
@@ -34,9 +35,9 @@ steer_codebook(
 
 - group, group_label:
 
-  Optional column names giving a coarser grouping (the nine ANES major
-  categories, for example). When supplied, agreement can be reported at
-  both levels.
+  Optional column names giving a coarser grouping – the handful of
+  themes a few dozen fine-grained codes roll up into. When supplied,
+  agreement can be reported at both levels.
 
 - name:
 

@@ -5,13 +5,13 @@
 library(steer)
 ```
 
-Applying a codebook to thousands of open-ended survey responses used to
-mean choosing between two bad options: pay for months of manual coding,
-or use an unsupervised method whose categories do not match your
-codebook. `steer` takes a third route. Expert coders do a few hundred
-responses; the model is calibrated against them batch by batch; the
-calibrated model does the rest; and held-out human coding says whether
-that worked.
+Applying a codebook to thousands of open-ended responses – survey items,
+interview transcripts, case notes, free-text feedback – used to mean
+choosing between two bad options: pay for months of manual coding, or
+use an unsupervised method whose categories do not match your codebook.
+`steer` takes a third route. Expert coders do a few hundred responses;
+the model is calibrated against them batch by batch; the calibrated
+model does the rest; and held-out human coding says whether that worked.
 
 Everything below runs offline against a mock provider, so this vignette
 costs nothing and needs no key.
@@ -40,15 +40,15 @@ codebook
 #> 3. Personality
 ```
 
-**A task** is what varies between questions that share one codebook. In
-a study with four candidate-evaluation questions, that is four tasks and
-one codebook – not four scripts.
+**A task** is what varies between questions that share one codebook. A
+study with four open-ended items is four tasks and one codebook – not
+four scripts.
 
 ``` r
 
 task <- steer_task(
   name     = "demo",
-  question = "What is it that you like about the candidate?",
+  question = "What do you value most about working here?",
   rules    = "- Use code 1 only when no more specific reason is given."
 )
 ```
@@ -104,7 +104,7 @@ can read:
 ``` r
 
 substr(fit$learning_log, 1, 200)
-#> [1] "Mock learning log revised at 01:20:28. Prefer specific codes over general ones."
+#> [1] "Mock learning log revised at 02:59:20. Prefer specific codes over general ones."
 ```
 
 That is the strength and the limit. A log calibrated against one model
@@ -226,10 +226,11 @@ steer_drift(run_a, run_b, codebook = codebook)
 #> #   micro_f1 <dbl>, mean_pred_codes <dbl>, mean_ref_codes <dbl>
 ```
 
-## Moving between years
+## Moving between waves
 
-Codes get renumbered between waves of a survey. Match codebooks on
-labels, never on numbers:
+Schemes get renumbered between waves, between projects, and between the
+version your coders trained on and the version they used. Match
+codebooks on labels, never on numbers:
 
 ``` r
 

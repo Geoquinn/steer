@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">steer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,6 +17,10 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/steer.html">Get started</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/your-own-text.html">Coding your own text</a></li>
+  </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -158,9 +162,9 @@
         </dt>
         <dd>Measure drift between a fresh run and an archived one</dd>
       </dl></div><div class="section level2">
-      <h2 id="codebooks-across-years">Codebooks across years<a class="anchor" aria-label="anchor" href="#codebooks-across-years"></a></h2>
+      <h2 id="working-with-codebooks">Working with codebooks<a class="anchor" aria-label="anchor" href="#working-with-codebooks"></a></h2>
 
-
+      <div class="section-desc"><p>Inspect a scheme, roll codes up, match two schemes to each other.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -348,9 +352,9 @@
         </dt>
         <dd>Turn a provider's structured reply into a tidy data frame</dd>
       </dl></div><div class="section level2">
-      <h2 id="anes-workbooks">ANES workbooks<a class="anchor" aria-label="anchor" href="#anes-workbooks"></a></h2>
+      <h2 id="anes-project-scaffolding">ANES project scaffolding<a class="anchor" aria-label="anchor" href="#anes-project-scaffolding"></a></h2>
 
-      <div class="section-desc"><p>Readers for the consolidated project workbooks.</p></div>
+      <div class="section-desc"><p>Convenience readers for one study’s consolidated workbooks. Not part of the general interface; everything above works without them.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -359,17 +363,17 @@
 
       <dl><dt>
 
-          <code><a href="steer_read_unified.html">steer_read_unified()</a></code>
+          <code><a href="steer_read_anes.html">steer_read_anes()</a></code>
 
         </dt>
-        <dd>Read a unified open-ended workbook</dd>
+        <dd>Read a consolidated ANES open-ended workbook</dd>
 
         <dt>
 
-          <code><a href="steer_archived_validation.html">steer_archived_validation()</a></code>
+          <code><a href="steer_anes_validation.html">steer_anes_validation()</a></code>
 
         </dt>
-        <dd>Reproduce the archived validation statistics for a year</dd>
+        <dd>Reproduce the archived ANES validation statistics for a year</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

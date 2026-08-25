@@ -27,9 +27,9 @@ A length-one character string.
 ``` r
 demo <- steer_demo()
 cat(steer_prompt_system(demo$codebook, demo$task))
-#> You are an expert research assistant coding open-ended survey responses.
+#> You are an expert research assistant applying a fixed codebook to open-ended text.
 #> 
-#> Survey question: What is it that you like about the candidate?
+#> The text responds to: What do you value most about working here?
 #> 
 #> Task: multi-label topic classification using exactly the 3-code codebook below.
 #> 
@@ -42,7 +42,7 @@ cat(steer_prompt_system(demo$codebook, demo$task))
 #> - Give short reasoning explaining why each response received its codes.
 #> 
 #> Codebook:
-#> 1) General: A generic evaluative statement with no more specific reason.
-#> 2) Policy: Any reference to a policy position, issue stand or programme.
-#> 3) Personality: Any reference to the candidate's character, ability or temperament.
+#> 1) General: A generic evaluative statement giving no more specific reason.
+#> 2) Policy: Any reference to a policy, rule, programme or institutional decision.
+#> 3) Personality: Any reference to an individual's character, ability or temperament.
 ```

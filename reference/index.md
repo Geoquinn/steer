@@ -43,7 +43,9 @@ One implementation, used at every stage.
 - [`steer_drift()`](https://Geoquinn.github.io/steer/reference/steer_drift.md)
   : Measure drift between a fresh run and an archived one
 
-## Codebooks across years
+## Working with codebooks
+
+Inspect a scheme, roll codes up, match two schemes to each other.
 
 - [`steer_k()`](https://Geoquinn.github.io/steer/reference/steer_k.md) :
   Number of codes in a codebook
@@ -102,11 +104,12 @@ Add a back end, or run without one.
 - [`steer_parse_classifications()`](https://Geoquinn.github.io/steer/reference/steer_parse_classifications.md)
   : Turn a provider's structured reply into a tidy data frame
 
-## ANES workbooks
+## ANES project scaffolding
 
-Readers for the consolidated project workbooks.
+Convenience readers for one study’s consolidated workbooks. Not part of
+the general interface; everything above works without them.
 
-- [`steer_read_unified()`](https://Geoquinn.github.io/steer/reference/steer_read_unified.md)
-  : Read a unified open-ended workbook
-- [`steer_archived_validation()`](https://Geoquinn.github.io/steer/reference/steer_archived_validation.md)
-  : Reproduce the archived validation statistics for a year
+- [`steer_read_anes()`](https://Geoquinn.github.io/steer/reference/steer_read_anes.md)
+  : Read a consolidated ANES open-ended workbook
+- [`steer_anes_validation()`](https://Geoquinn.github.io/steer/reference/steer_anes_validation.md)
+  : Reproduce the archived ANES validation statistics for a year

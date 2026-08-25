@@ -3,7 +3,8 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   steer: steer.html
-last_built: 2026-08-25T01:20Z
+  your-own-text: your-own-text.html
+last_built: 2026-08-25T02:59Z
 urls:
   reference: https://Geoquinn.github.io/steer/reference
   article: https://Geoquinn.github.io/steer/articles

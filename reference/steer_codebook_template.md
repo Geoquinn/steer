@@ -22,7 +22,7 @@ steer_codebook_template()
 #> # A tibble: 3 × 5
 #>    code label       criteria                                   group group_label
 #>   <int> <chr>       <chr>                                      <int> <chr>      
-#> 1     1 General     A generic evaluative statement with no mo…     3 Miscellane…
-#> 2     2 Policy      Any reference to a policy position, issue…     1 Policy     
-#> 3     3 Personality Any reference to the candidate's characte…     2 Traits     
+#> 1     1 General     A generic evaluative statement giving no …     3 Miscellane…
+#> 2     2 Policy      Any reference to a policy, rule, programm…     1 Policy     
+#> 3     3 Personality Any reference to an individual's characte…     2 Traits     
 ```

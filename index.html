@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Human-Supervised Classification of Open-Ended Survey Text • steer</title>
+<title>Human-Supervised Text Classification with Large Language Models • steer</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Human-Supervised Classification of Open-Ended Survey Text">
-<meta name="description" content="A reproducible workflow for applying a fixed, theory-driven codebook to open-ended survey responses with large language models. Expert-coded training data calibrates a model batch by batch through a cumulative learning log; the calibrated log then codes the full response universe; and held-out human coding validates the result. Multi-label agreement statistics, including exact-set agreement, Jaccard similarity, respondent-level Cohens kappa and micro-averaged F1, are computed by one implementation shared across every stage. Back ends for OpenAI, Anthropic and Google' models sit behind a single interface, and a mock back end runs the entire workflow offline so that examples and tests need no network access or credentials. Every request, response and revision of the learning log is recorded so that a run can be audited or cited.">
-<meta property="og:description" content="A reproducible workflow for applying a fixed, theory-driven codebook to open-ended survey responses with large language models. Expert-coded training data calibrates a model batch by batch through a cumulative learning log; the calibrated log then codes the full response universe; and held-out human coding validates the result. Multi-label agreement statistics, including exact-set agreement, Jaccard similarity, respondent-level Cohens kappa and micro-averaged F1, are computed by one implementation shared across every stage. Back ends for OpenAI, Anthropic and Google' models sit behind a single interface, and a mock back end runs the entire workflow offline so that examples and tests need no network access or credentials. Every request, response and revision of the learning log is recorded so that a run can be audited or cited.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Human-Supervised Text Classification with Large Language Models">
+<meta name="description" content="A reproducible workflow for applying a fixed, theory-driven codebook to open-ended text with large language models. Expert-coded training data calibrates a model batch by batch through a cumulative learning log; the calibrated log then codes the full corpus; and held-out human coding validates the result. Any labelled text can be coded this way, including survey responses, interview transcripts, case notes and free-text feedback. Multi-label agreement statistics, including exact-set agreement, Jaccard similarity, response-level Cohens kappa and micro-averaged F1, are computed by one implementation shared across every stage. Back ends for OpenAI, Anthropic and Google' models sit behind a single interface, and a mock back end runs the entire workflow offline so that examples and tests need no network access or credentials. Every request, response and revision of the learning log is recorded so that a run can be audited or cited.">
+<meta property="og:description" content="A reproducible workflow for applying a fixed, theory-driven codebook to open-ended text with large language models. Expert-coded training data calibrates a model batch by batch through a cumulative learning log; the calibrated log then codes the full corpus; and held-out human coding validates the result. Any labelled text can be coded this way, including survey responses, interview transcripts, case notes and free-text feedback. Multi-label agreement statistics, including exact-set agreement, Jaccard similarity, response-level Cohens kappa and micro-averaged F1, are computed by one implementation shared across every stage. Back ends for OpenAI, Anthropic and Google' models sit behind a single interface, and a mock back end runs the entire workflow offline so that examples and tests need no network access or credentials. Every request, response and revision of the learning log is recorded so that a run can be audited or cited.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">steer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,12 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/steer.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/your-own-text.html">Coding your own text</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -50,8 +56,9 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="steer">steer<a class="anchor" aria-label="anchor" href="#steer"></a>
 </h1></div>
-<p>Human-supervised LLM classification of open-ended survey text.</p>
-<p><code>steer</code> applies a fixed, theory-driven codebook to open-ended responses at scale, without giving up the link to expert human coding. Expert-coded training data calibrates the model batch by batch through a cumulative learning log; the calibrated log then codes the full response universe; held-out human coding validates the result. Every request, response and revision of the learning log is recorded, so a run can be audited, cited or replayed.</p>
+<p>Human-supervised LLM classification of open-ended text.</p>
+<p><code>steer</code> applies a fixed, theory-driven codebook to open-ended text at scale without giving up the link to expert human coding. Expert-coded training data calibrates the model batch by batch through a cumulative learning log; the calibrated log then codes the full corpus; held-out human coding validates the result. Every request, response and revision of the learning log is recorded, so a run can be audited, cited or replayed.</p>
+<p>If you have a codebook, a few hundred coded examples and a lot of uncoded text, this is for you. Survey items, interview transcripts, open-ended feedback, case notes, incident reports — the package makes no assumption about where the text came from.</p>
 <p>It is provider-agnostic. OpenAI, Anthropic and Google backends ship with the package behind one interface, and a mock provider lets you rehearse an entire run offline before spending a token.</p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
@@ -73,20 +80,20 @@
 <span><span class="co"># 1. The scheme. Codes must be 1:k; groups are optional.</span></span>
 <span><span class="va">codebook</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_codebook.html">steer_codebook</a></span><span class="op">(</span></span>
 <span>  <span class="va">my_codes</span>,                       <span class="co"># data frame: code, label, criteria, ...</span></span>
-<span>  group <span class="op">=</span> <span class="st">"major_code"</span>, group_label <span class="op">=</span> <span class="st">"major_label"</span>,</span>
-<span>  name <span class="op">=</span> <span class="st">"ANES 2020"</span></span>
+<span>  group <span class="op">=</span> <span class="st">"theme"</span>, group_label <span class="op">=</span> <span class="st">"theme_label"</span>,</span>
+<span>  name <span class="op">=</span> <span class="st">"exit interviews v3"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 2. What varies between questions sharing that scheme.</span></span>
 <span><span class="va">task</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_task.html">steer_task</a></span><span class="op">(</span></span>
-<span>  name     <span class="op">=</span> <span class="st">"Biden Likes"</span>,</span>
-<span>  question <span class="op">=</span> <span class="st">"What is it that you like about Joe Biden?"</span>,</span>
-<span>  rules    <span class="op">=</span> <span class="st">"- Treat 'not Trump' as a comparative reason (code 5), not a general one."</span></span>
+<span>  name     <span class="op">=</span> <span class="st">"Reasons for leaving"</span>,</span>
+<span>  question <span class="op">=</span> <span class="st">"Why did you decide to leave your last job?"</span>,</span>
+<span>  rules    <span class="op">=</span> <span class="st">"- Treat 'no room to grow' as progression (code 4), not management."</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 3. Your expert-coded rows. Column names are yours.</span></span>
 <span><span class="va">training</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_training.html">steer_training</a></span><span class="op">(</span></span>
-<span>  <span class="va">expert_data</span>, id <span class="op">=</span> <span class="st">"V200001"</span>, text <span class="op">=</span> <span class="st">"response_text"</span>, codes <span class="op">=</span> <span class="st">"agreed_codes"</span>,</span>
+<span>  <span class="va">coded_sample</span>, id <span class="op">=</span> <span class="st">"respondent_id"</span>, text <span class="op">=</span> <span class="st">"answer"</span>, codes <span class="op">=</span> <span class="st">"agreed_codes"</span>,</span>
 <span>  codebook <span class="op">=</span> <span class="va">codebook</span>, task <span class="op">=</span> <span class="va">task</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -94,32 +101,33 @@
 <span><span class="co">#    instructions, and carries them into the next batch.</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_train.html">steer_train</a></span><span class="op">(</span></span>
 <span>  <span class="va">training</span>,</span>
-<span>  provider   <span class="op">=</span> <span class="fu"><a href="reference/steer_provider.html">steer_provider</a></span><span class="op">(</span><span class="st">"openai"</span>, model <span class="op">=</span> <span class="st">"gpt-5.5"</span>, reasoning_effort <span class="op">=</span> <span class="st">"medium"</span><span class="op">)</span>,</span>
+<span>  provider   <span class="op">=</span> <span class="fu"><a href="reference/steer_provider.html">steer_provider</a></span><span class="op">(</span><span class="st">"openai"</span>, model <span class="op">=</span> <span class="st">"gpt-4o"</span><span class="op">)</span>,</span>
 <span>  batch_size <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  batches    <span class="op">=</span> <span class="fl">20</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; steer fit: "Biden Likes"</span></span>
-<span><span class="co">#&gt; openai/gpt-5.5, 20 batches, 200 responses</span></span>
+<span><span class="co">#&gt; steer fit: "Reasons for leaving"</span></span>
+<span><span class="co">#&gt; openai/gpt-4o, 20 batches, 200 responses</span></span>
 <span><span class="co">#&gt; training kappa 0.733 | micro-F1 0.731 | exact 0.46</span></span>
 <span><span class="co">#&gt; learning log: 7,214 characters</span></span>
 <span></span>
 <span><span class="co"># 5. Code everything else with the trained log.</span></span>
 <span><span class="va">coded</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_classify.html">steer_classify</a></span><span class="op">(</span></span>
-<span>  <span class="va">all_responses</span>, <span class="va">fit</span>, id <span class="op">=</span> <span class="st">"V200001"</span>, text <span class="op">=</span> <span class="st">"response_text"</span>,</span>
-<span>  batch_size <span class="op">=</span> <span class="fl">25</span>, checkpoint <span class="op">=</span> <span class="st">"biden_likes.rds"</span></span>
+<span>  <span class="va">all_answers</span>, <span class="va">fit</span>, id <span class="op">=</span> <span class="st">"respondent_id"</span>, text <span class="op">=</span> <span class="st">"answer"</span>,</span>
+<span>  batch_size <span class="op">=</span> <span class="fl">25</span>, checkpoint <span class="op">=</span> <span class="st">"exit_interviews.rds"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># 6. Score it against held-out human coding.</span></span>
-<span><span class="fu"><a href="reference/steer_validate.html">steer_validate</a></span><span class="op">(</span><span class="va">coded</span>, <span class="va">validation</span>, id <span class="op">=</span> <span class="st">"V200001"</span>, codes <span class="op">=</span> <span class="st">"human_codes"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/steer_validate.html">steer_validate</a></span><span class="op">(</span><span class="va">coded</span>, <span class="va">holdout</span>, id <span class="op">=</span> <span class="st">"respondent_id"</span>, codes <span class="op">=</span> <span class="st">"human_codes"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="rehearse-it-for-free">Rehearse it for free<a class="anchor" aria-label="anchor" href="#rehearse-it-for-free"></a>
 </h2>
 <p>The mock provider runs the entire pipeline — batching, scoring, learning-log carry-forward, checkpointing, validation — with no network and no key. Use it to check your columns and your codebook before committing to a real run.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_train.html">steer_train</a></span><span class="op">(</span><span class="va">training</span>, <span class="fu"><a href="reference/steer_provider_mock.html">steer_provider_mock</a></span><span class="op">(</span><span class="op">)</span>, batch_size <span class="op">=</span> <span class="fl">10</span>, batches <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">demo</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_demo.html">steer_demo</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_train.html">steer_train</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">training</span>, <span class="fu"><a href="reference/steer_provider_mock.html">steer_provider_mock</a></span><span class="op">(</span><span class="op">)</span>, batch_size <span class="op">=</span> <span class="fl">3</span>, batches <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p>Its agreement statistics are meaningless by construction; what it verifies is that your data flows through the pipeline correctly.</p>
 </div>
 <div class="section level2">
@@ -135,22 +143,9 @@
 </h2>
 <p><strong>The learning log is the artifact.</strong> No weights change. Everything the model learned is text you can read, diff and publish. That is the strength and the limit — a log calibrated on one model is not automatically valid for another, and <code><a href="reference/steer_classify.html">steer_classify()</a></code> warns when you cross that line. Treat it as a portability test, and re-run <code><a href="reference/steer_train.html">steer_train()</a></code> for a like-for-like comparison.</p>
 <p><strong>Codes are validated twice.</strong> The JSON schema constrains the model to an integer enumeration of <code>1:k</code>; every returned value then passes through <code><a href="reference/steer_parse_codes.html">steer_parse_codes()</a></code> regardless of what the provider promised. A model that ignores its schema cannot get an out-of-range code into your data.</p>
-<p><strong>One implementation of the statistics.</strong> Human-to-human, model-to-expert and database-to-validation all call <code><a href="reference/steer_agreement.html">steer_agreement()</a></code>. Two conventions are fixed in code rather than left to each script: response-level F1 scores a no-overlap disagreement as 0 (not as missing), and respondent-level kappa is dropped where it is undefined rather than counted as perfect agreement.</p>
+<p><strong>One implementation of the statistics.</strong> Human-to-human, model-to-expert and corpus-to-validation all call <code><a href="reference/steer_agreement.html">steer_agreement()</a></code>. Two conventions are fixed in code rather than left to each script: response-level F1 scores a no-overlap disagreement as 0 (not as missing), and response-level kappa is dropped where it is undefined rather than counted as perfect agreement.</p>
 <p><strong>Determinism is measured, not claimed.</strong> These APIs are not reproducible even at temperature zero. <code><a href="reference/steer_drift.html">steer_drift()</a></code> scores a fresh run against an archived one and reports how far it moved.</p>
-<p><strong>Codes renumber between waves.</strong> Code 33 is Racial Issues in the 2020 ANES scheme and Judiciary in the 2024 one. <code><a href="reference/steer_crosswalk.html">steer_crosswalk()</a></code> matches two codebooks on normalised labels, never on numbers. Build it before pooling years.</p>
-</div>
-<div class="section level2">
-<h2 id="working-with-the-anes-workbooks">Working with the ANES workbooks<a class="anchor" aria-label="anchor" href="#working-with-the-anes-workbooks"></a>
-</h2>
-<p>For the consolidated workbooks used in this project there is a shortcut that returns the codebook, tasks, and all three data slices ready to use:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">anes</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_read_unified.html">steer_read_unified</a></span><span class="op">(</span><span class="st">"2020_Open_Ended_Class.xlsx"</span>, year <span class="op">=</span> <span class="fl">2020</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">anes</span><span class="op">$</span><span class="va">training</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "Biden Likes" "Biden Dislikes" "Trump Likes" "Trump Dislikes"</span></span>
-<span></span>
-<span><span class="co"># regression check: reproduce the published validation table, no API needed</span></span>
-<span><span class="fu"><a href="reference/steer_archived_validation.html">steer_archived_validation</a></span><span class="op">(</span><span class="va">anes</span><span class="op">)</span></span></code></pre></div>
-<p><code>scripts/run_2020.R</code> and <code>scripts/run_2024.R</code> run a full year end to end. They are identical apart from the file name and the year.</p>
+<p><strong>Schemes renumber.</strong> The same label can carry a different number in a later wave of the same study. <code><a href="reference/steer_crosswalk.html">steer_crosswalk()</a></code> matches two codebooks on normalised labels, never on numbers. Build it before pooling.</p>
 </div>
 <div class="section level2">
 <h2 id="function-reference">Function reference<a class="anchor" aria-label="anchor" href="#function-reference"></a>
@@ -168,7 +163,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/steer_task.html">steer_task()</a></code></td>
-<td>question wording, condition rules, seed log</td>
+<td>question wording, boundary rules, seed log</td>
 </tr>
 <tr>
 <td><code><a href="reference/steer_provider.html">steer_provider()</a></code></td>
@@ -216,9 +211,22 @@
 </table>
 </div>
 <div class="section level2">
+<h2 id="appendix-the-anes-workbooks">Appendix: the ANES workbooks<a class="anchor" aria-label="anchor" href="#appendix-the-anes-workbooks"></a>
+</h2>
+<p>The package was written for a study of ANES open-ended candidate evaluations, and it ships two convenience functions for that project’s consolidated workbooks. They are scaffolding for one dataset, not part of the general interface — everything above works without them.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">anes</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/steer_read_anes.html">steer_read_anes</a></span><span class="op">(</span><span class="st">"2020_Open_Ended_Class.xlsx"</span>, year <span class="op">=</span> <span class="fl">2020</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">anes</span><span class="op">$</span><span class="va">training</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "Biden Likes" "Biden Dislikes" "Trump Likes" "Trump Dislikes"</span></span>
+<span></span>
+<span><span class="co"># regression check: reproduce the published validation table, no API needed</span></span>
+<span><span class="fu"><a href="reference/steer_anes_validation.html">steer_anes_validation</a></span><span class="op">(</span><span class="va">anes</span><span class="op">)</span></span></code></pre></div>
+<p><code>scripts/run_2020.R</code> and <code>scripts/run_2024.R</code> run a full year end to end. They are identical apart from the file name and the year, which is the point: 2020 uses 35 codes and 2024 uses 43, and nothing else changes.</p>
+</div>
+<div class="section level2">
 <h2 id="status">Status<a class="anchor" aria-label="anchor" href="#status"></a>
 </h2>
-<p>Version 0.1.0. The API is settling; expect changes before 0.2.0.</p>
+<p>Version 0.2.0. The API is settling; expect changes before 1.0.0.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>

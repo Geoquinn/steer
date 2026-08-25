@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">steer</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,12 @@
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/steer.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="../articles/your-own-text.html">Coding your own text</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -62,9 +68,10 @@
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Geoquinn/steer" class="external-link">steer</a></span><span class="op">)</span></span></code></pre></div>
-<p>Applying a codebook to thousands of open-ended survey responses used
-to mean choosing between two bad options: pay for months of manual
-coding, or use an unsupervised method whose categories do not match your
+<p>Applying a codebook to thousands of open-ended responses – survey
+items, interview transcripts, case notes, free-text feedback – used to
+mean choosing between two bad options: pay for months of manual coding,
+or use an unsupervised method whose categories do not match your
 codebook. <code>steer</code> takes a third route. Expert coders do a few
 hundred responses; the model is calibrated against them batch by batch;
 the calibrated model does the rest; and held-out human coding says
@@ -93,12 +100,12 @@ and let you report agreement at two levels.</p>
 <span><span class="co">#&gt; 2. Policy</span></span>
 <span><span class="co">#&gt; 3. Personality</span></span></code></pre></div>
 <p><strong>A task</strong> is what varies between questions that share
-one codebook. In a study with four candidate-evaluation questions, that
-is four tasks and one codebook – not four scripts.</p>
+one codebook. A study with four open-ended items is four tasks and one
+codebook – not four scripts.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">task</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/steer_task.html">steer_task</a></span><span class="op">(</span></span>
 <span>  name     <span class="op">=</span> <span class="st">"demo"</span>,</span>
-<span>  question <span class="op">=</span> <span class="st">"What is it that you like about the candidate?"</span>,</span>
+<span>  question <span class="op">=</span> <span class="st">"What do you value most about working here?"</span>,</span>
 <span>  rules    <span class="op">=</span> <span class="st">"- Use code 1 only when no more specific reason is given."</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The <code>rules</code> field is where the boundary cases live. It is
@@ -140,7 +147,7 @@ batch.</p>
 you can read:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">learning_log</span>, <span class="fl">1</span>, <span class="fl">200</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "Mock learning log revised at 01:20:28. Prefer specific codes over general ones."</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "Mock learning log revised at 02:59:20. Prefer specific codes over general ones."</span></span></code></pre></div>
 <p>That is the strength and the limit. A log calibrated against one
 model is not automatically valid for another, and
 <code><a href="../reference/steer_classify.html">steer_classify()</a></code> warns when you cross that line.</p>
@@ -243,10 +250,11 @@ claim otherwise, measure it:</p>
 <span><span class="co">#&gt; <span style="color: #949494;">#   micro_f1 &lt;dbl&gt;, mean_pred_codes &lt;dbl&gt;, mean_ref_codes &lt;dbl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="moving-between-years">Moving between years<a class="anchor" aria-label="anchor" href="#moving-between-years"></a>
+<h2 id="moving-between-waves">Moving between waves<a class="anchor" aria-label="anchor" href="#moving-between-waves"></a>
 </h2>
-<p>Codes get renumbered between waves of a survey. Match codebooks on
-labels, never on numbers:</p>
+<p>Schemes get renumbered between waves, between projects, and between
+the version your coders trained on and the version they used. Match
+codebooks on labels, never on numbers:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/steer_codebook.html">steer_codebook</a></span><span class="op">(</span><span class="fu"><a href="../reference/steer_codebook_template.html">steer_codebook_template</a></span><span class="op">(</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"2020"</span><span class="op">)</span></span>
 <span><span class="va">new_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/steer_codebook_template.html">steer_codebook_template</a></span><span class="op">(</span><span class="op">)</span></span>
