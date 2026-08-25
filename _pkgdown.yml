@@ -1,0 +1,33 @@
+url: https://Geoquinn.github.io/steer/
+
+template:
+  bootstrap: 5
+
+reference:
+- title: Define a project
+  desc: The four objects a coding run needs.
+  contents: [steer_codebook, steer_task, steer_training, steer_provider, steer_demo]
+- title: Run it
+  desc: Calibrate, classify, validate.
+  contents: [steer_train, steer_classify, steer_validate, steer_transcript]
+- title: Agreement statistics
+  desc: One implementation, used at every stage.
+  contents: [steer_agreement, steer_reliability, steer_code_diagnostics,
+             steer_fit_agreement, steer_drift]
+- title: Codebooks across years
+  contents: [steer_k, steer_codebook_text, steer_to_group, steer_crosswalk,
+             steer_codebook_template]
+- title: Providers
+  desc: Add a back end, or run without one.
+  contents: [steer_provider_mock, steer_mock_responder, steer_mock_log,
+             steer_call, steer_request, steer_extract, steer_check_provider,
+             steer_schema_classify, steer_schema_learn]
+- title: Prompts
+  contents: [steer_prompt_system, steer_prompt_classify, steer_prompt_learn,
+             steer_prompt_apply]
+- title: Utilities
+  contents: [steer_parse_codes, steer_codes_to_string, steer_score_batch,
+             steer_parse_classifications]
+- title: ANES workbooks
+  desc: Readers for the consolidated project workbooks.
+  contents: [steer_read_unified, steer_archived_validation]

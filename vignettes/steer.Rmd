@@ -1,0 +1,200 @@
+---
+title: "Getting started with steer"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with steer}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r setup}
+library(steer)
+```
+
+Applying a codebook to thousands of open-ended survey responses used to mean
+choosing between two bad options: pay for months of manual coding, or use an
+unsupervised method whose categories do not match your codebook. `steer` takes
+a third route. Expert coders do a few hundred responses; the model is calibrated
+against them batch by batch; the calibrated model does the rest; and held-out
+human coding says whether that worked.
+
+Everything below runs offline against a mock provider, so this vignette costs
+nothing and needs no key.
+
+## The four objects
+
+**A codebook** is the fixed scheme. Codes must be the consecutive integers
+`1:k`, because that is what the structured-output schema constrains the model
+to. Groups are optional, and let you report agreement at two levels.
+
+```{r}
+codebook <- steer_codebook(
+  steer_codebook_template(),
+  group = "group", group_label = "group_label",
+  name = "demo"
+)
+codebook
+```
+
+**A task** is what varies between questions that share one codebook. In a study
+with four candidate-evaluation questions, that is four tasks and one codebook --
+not four scripts.
+
+```{r}
+task <- steer_task(
+  name     = "demo",
+  question = "What is it that you like about the candidate?",
+  rules    = "- Use code 1 only when no more specific reason is given."
+)
+```
+
+The `rules` field is where the boundary cases live. It is carried into every
+request verbatim, so this is the lever you use when the model keeps making the
+same mistake.
+
+**A provider** points at a model. The key is read from the environment when a
+request is made and never stored on the object.
+
+```{r}
+provider <- steer_provider_mock()   # or steer_provider("openai", model = "gpt-4o")
+```
+
+**Training data** is your expert-coded rows, under whatever column names you
+already use.
+
+```{r}
+demo <- steer_demo()
+demo$training
+```
+
+## Calibration is a dialogue
+
+`steer_train()` splits the training data into batches. For each batch the model
+codes blind, its codes are scored against the reconciled human standard, the
+disagreements are shown to it, and it rewrites a cumulative learning log that is
+carried into the next batch.
+
+```{r}
+fit <- steer_train(demo$training, provider,
+                   batch_size = 3, batches = 4, quiet = TRUE)
+fit
+```
+
+No weights change. Everything the model learned is a piece of text you can read:
+
+```{r}
+substr(fit$learning_log, 1, 200)
+```
+
+That is the strength and the limit. A log calibrated against one model is not
+automatically valid for another, and `steer_classify()` warns when you cross
+that line.
+
+The whole exchange is kept:
+
+```{r}
+names(steer_transcript(fit))
+```
+
+Because batch *b* starts from what batch *b-1* wrote, you can watch the
+instructions develop -- and, with `review = TRUE`, stop and edit them yourself
+between batches.
+
+## Classification
+
+The trained log travels with every request.
+
+```{r}
+coded <- steer_classify(demo$responses, fit,
+                        id = "id", text = "text", quiet = TRUE)
+coded
+```
+
+Real runs are long. `checkpoint =` writes progress after every batch and
+`resume = TRUE` picks up where a failure left off, so a crash costs one batch
+rather than the run.
+
+## Validation
+
+Training-set agreement shows the model can be calibrated. Whether that
+generalises is a separate question, answered with responses the model never saw
+during training.
+
+```{r}
+steer_validate(coded, demo$validation, id = "id", codes = "human_codes")
+```
+
+Two conventions are fixed in code rather than left to each analysis script:
+response-level F1 scores a no-overlap disagreement as 0 rather than dropping it,
+and respondent-level kappa is dropped where it is undefined rather than counted
+as perfect agreement. The same engine computes human-to-human agreement:
+
+```{r}
+d <- data.frame(
+  coder_1 = c("1", "1,2", "2", "3"),
+  coder_2 = c("1", "2",   "2", "1")
+)
+steer_reliability(d, pred = "coder_1", ref = "coder_2", codebook = codebook)
+```
+
+## Where the aggregate hides the story
+
+```{r}
+detail <- attr(steer_validate(coded, demo$validation,
+                              id = "id", codes = "human_codes"), "detail")
+steer_code_diagnostics(
+  pred = detail$ai_codes, ref = detail$human_codes,
+  k = steer_k(codebook), labels = codebook$label
+)
+```
+
+An F1 of 0.44 on four reference cases means something very different from the
+same figure on four hundred, which is why `n_reference` is reported beside it.
+
+## Determinism, and the lack of it
+
+These APIs are not reproducible even at temperature zero. Rather than claim
+otherwise, measure it:
+
+```{r}
+run_a <- data.frame(response_id = c("1", "2"), ai_codes = c("1", "2"))
+run_b <- data.frame(response_id = c("1", "2"), ai_codes = c("1", "3"))
+steer_drift(run_a, run_b, codebook = codebook)
+```
+
+## Moving between years
+
+Codes get renumbered between waves of a survey. Match codebooks on labels, never
+on numbers:
+
+```{r}
+old <- steer_codebook(steer_codebook_template(), name = "2020")
+new_df <- steer_codebook_template()
+new_df$label <- c("Policy", "General", "Personality")  # 1 and 2 swapped
+new <- steer_codebook(new_df, name = "2024")
+
+steer_crosswalk(old, new)
+```
+
+Build that crosswalk before pooling coded data across years.
+
+## Going live
+
+Swap the mock for a real provider and the rest is unchanged:
+
+```r
+provider <- steer_provider("openai", model = "gpt-4o", reasoning_effort = "medium")
+steer_check_provider(provider)   # fails now rather than ten minutes in
+
+fit <- steer_train(training, provider, batch_size = 10, batches = 20)
+coded <- steer_classify(all_responses, fit, id = "id", text = "text",
+                        checkpoint = "run.rds")
+```
+
+Rehearse with `steer_provider_mock()` first. It exercises every stage -- prompts,
+batching, scoring, log carry-forward, checkpointing -- so you find your column
+mistakes before you find them at scale.

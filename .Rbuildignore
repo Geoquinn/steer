@@ -1,0 +1,10 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^scripts$
+^\.github$
+^cran-comments\.md$
+^_pkgdown\.yml$
+^docs$
+^\.gitignore$
+^LICENSE\.md$
+^PUBLISH\.md$

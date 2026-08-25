@@ -1,0 +1,10 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.Rcheck/
+steer_*.tar.gz
+docs/
+inst/doc
+.DS_Store
+steer_output_*/

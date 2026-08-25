@@ -1,0 +1,20 @@
+citHeader("To cite steer in publications, please cite both the software and the
+method article it implements:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "steer: Human-Supervised Classification of Open-Ended Survey Text",
+  author   = person("George", "Quinn"),
+  year     = "2026",
+  note     = "R package version 0.1.0",
+  url      = "https://github.com/Geoquinn/steer"
+)
+
+bibentry(
+  bibtype  = "Article",
+  title    = "Steering AI for Classifying Open-Ended Text: An Evaluation of ANES 2020 Candidate Likes and Dislikes",
+  author   = person("George", "Quinn"),
+  journal  = "Public Opinion Quarterly",
+  year     = "2026",
+  note     = "Forthcoming. Replace with volume, pages and DOI on publication."
+)

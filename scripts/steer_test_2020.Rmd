@@ -1,0 +1,528 @@
+---
+title: "Testing the `steer` package"
+subtitle: "A walk through every stage, using the ANES 2020 data as ground truth"
+author: "George Quinn"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    df_print: paged
+params:
+  workbook:   "2020_Open_Ended_Class.xlsx"
+  run_live:   FALSE          # TRUE spends real tokens on a small slice
+  provider:   "openai"
+  model:      "gpt-5.5"
+  live_batches: 2
+  live_batch_size: 5
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>")
+options(width = 100, dplyr.summarise.inform = FALSE)
+```
+
+# What this document does
+
+This is a **test**, not a demonstration. Every section makes an assertion and
+records whether it passed, and the last section prints a scorecard. If something
+is broken, you will see exactly which stage broke it.
+
+The strongest test is in section 3. The 2020 validation statistics are already
+published, so we know what the right answers are. If `steer`'s metrics engine
+reproduces them from the archived codes, the arithmetic is correct end to end
+through the package's own public API — not just in a script that happens to sit
+beside it.
+
+Everything runs with **no API key and no cost** by default. Section 8 optionally
+spends a few cents to prove the live path works.
+
+```{r harness}
+suppressPackageStartupMessages({
+  library(steer)
+  library(knitr)
+})
+
+RESULTS <- new.env(parent = emptyenv())
+RESULTS$rows <- list()
+
+record <- function(stage, what, ok, detail = "") {
+  RESULTS$rows[[length(RESULTS$rows) + 1L]] <- data.frame(
+    stage = stage, check = what,
+    result = if (is.na(ok)) "SKIP" else if (isTRUE(ok)) "PASS" else "FAIL",
+    detail = detail, stringsAsFactors = FALSE
+  )
+  invisible(isTRUE(ok))
+}
+
+#' Assert that an expression is TRUE. Errors are caught and reported, never fatal.
+check <- function(stage, what, expr, detail = "") {
+  res <- tryCatch(
+    list(ok = isTRUE(expr), msg = detail),
+    error = function(e) list(ok = FALSE, msg = paste("error:", conditionMessage(e)))
+  )
+  record(stage, what, res$ok, res$msg)
+}
+
+#' Assert that two numbers agree to a tolerance, reporting the gap when they do not.
+check_near <- function(stage, what, got, want, tol = 0.002) {
+  res <- tryCatch({
+    ok <- is.finite(got) && abs(got - want) <= tol
+    list(ok = ok, msg = sprintf("got %.4f, expected %.4f", got, want))
+  }, error = function(e) list(ok = FALSE, msg = paste("error:", conditionMessage(e))))
+  record(stage, what, res$ok, res$msg)
+}
+
+scorecard <- function() do.call(rbind, RESULTS$rows)
+```
+
+# Stage 1 — Environment
+
+```{r env}
+check("1 environment", "steer is installed and loads",
+      "steer" %in% loadedNamespaces())
+
+exports <- getNamespaceExports("steer")
+core <- c("steer_codebook", "steer_task", "steer_training", "steer_provider",
+          "steer_provider_mock", "steer_train", "steer_classify",
+          "steer_validate", "steer_agreement", "steer_reliability",
+          "steer_read_unified", "steer_drift", "steer_transcript")
+missing_fns <- setdiff(core, exports)
+check("1 environment", "all core functions are exported",
+      length(missing_fns) == 0,
+      if (length(missing_fns)) paste("missing:", paste(missing_fns, collapse = ", ")) else "")
+
+check("1 environment", "the workbook is where params say it is",
+      file.exists(params$workbook), params$workbook)
+
+data.frame(
+  item = c("steer version", "R version", "exported functions", "workbook"),
+  value = c(as.character(utils::packageVersion("steer")),
+            paste(R.version$major, R.version$minor, sep = "."),
+            length(exports), params$workbook)
+) |> kable()
+```
+
+# Stage 2 — Codebook and data ingestion
+
+```{r ingest}
+anes <- steer_read_unified(params$workbook, year = 2020)
+cb <- anes$codebook
+cb
+```
+
+```{r ingest-checks}
+check("2 ingest", "codebook has 35 codes", steer_k(cb) == 35L)
+check("2 ingest", "codes are consecutive 1:35", identical(cb$code, 1:35))
+check("2 ingest", "nine major categories are attached",
+      length(unique(cb$group)) == 9L)
+check("2 ingest", "every code has criteria text the model can read",
+      all(!is.na(cb$criteria) & nzchar(cb$criteria)))
+
+# The rendering that actually goes into the prompt
+cb_text <- steer_codebook_text(cb)
+check("2 ingest", "codebook renders one line per code",
+      length(strsplit(cb_text, "\n")[[1]]) == 35L)
+
+check("2 ingest", "four conditions were built",
+      length(anes$tasks) == 4L,
+      paste(names(anes$tasks), collapse = " | "))
+
+sizes <- data.frame(
+  condition  = names(anes$training),
+  training   = vapply(anes$training, nrow, integer(1)),
+  validation = vapply(anes$validation, nrow, integer(1)),
+  full       = vapply(anes$full, nrow, integer(1)),
+  row.names  = NULL
+)
+kable(sizes, caption = "Rows delivered by steer_read_unified()")
+
+check("2 ingest", "training sets are the expected 200 per condition (199 where a gold code is blank)",
+      all(sizes$training >= 199 & sizes$training <= 200))
+check("2 ingest", "the full universe totals 16,416",
+      sum(sizes$full) == 16416L, paste("got", sum(sizes$full)))
+```
+
+## Group roll-up
+
+```{r groups}
+check("2 ingest", "codes roll up to their major categories",
+      identical(steer_to_group(cb, c(11L, 19L)), c(3L, 6L)),
+      "11 Personality-Honesty -> 3 Personal Qualities; 19 Policy-Economic -> 6 Domestic Policies")
+check("2 ingest", "an empty code set rolls up to an empty group set",
+      length(steer_to_group(cb, integer(0))) == 0L)
+```
+
+# Stage 3 — Metrics against published ground truth
+
+This is the test that matters. `steer_archived_validation()` scores the archived
+AI codes against the held-out human coding using the package's own
+`steer_agreement()`. The expected values are Table 7 of the manuscript.
+
+```{r ground-truth}
+archived <- steer_archived_validation(anes)
+
+expected <- data.frame(
+  condition = rep(c("Biden Likes", "Biden Dislikes", "Trump Likes", "Trump Dislikes"), each = 2),
+  level     = rep(c("code", "group"), times = 4),
+  kappa     = c(0.699, 0.750, 0.685, 0.752, 0.615, 0.601, 0.488, 0.620),
+  micro_f1  = c(0.692, 0.798, 0.700, 0.798, 0.643, 0.703, 0.564, 0.737),
+  stringsAsFactors = FALSE
+)
+
+comparison <- merge(
+  archived[c("condition", "level", "n", "kappa", "micro_f1")],
+  expected, by = c("condition", "level"), suffixes = c("", "_published")
+)
+comparison <- comparison[order(comparison$level, comparison$condition), ]
+kable(comparison, digits = 3, row.names = FALSE,
+      caption = "steer vs the published Table 7")
+```
+
+```{r ground-truth-checks}
+for (i in seq_len(nrow(comparison))) {
+  r <- comparison[i, ]
+  tag <- paste0(r$condition, " (", r$level, ")")
+  check_near("3 ground truth", paste("kappa reproduces Table 7:", tag),
+             r$kappa, r$kappa_published)
+  check_near("3 ground truth", paste("micro-F1 reproduces Table 7:", tag),
+             r$micro_f1, r$micro_f1_published)
+}
+check("3 ground truth", "every validation comparison used 200 responses",
+      all(comparison$n == 200L))
+```
+
+## The conventions are the documented ones
+
+Two rules were previously ambiguous across scripts. They are now fixed in one
+place, so this pins them down.
+
+```{r conventions}
+check("3 ground truth", "both coders empty scores F1 = 1",
+      steer_agreement(list(integer(0)), list(integer(0)), k = 35)$response_f1 == 1)
+check("3 ground truth", "no overlap scores F1 = 0, it is not dropped",
+      steer_agreement(list(1L), list(2L), k = 35)$response_f1 == 0)
+check("3 ground truth", "kappa is dropped where undefined, not scored as perfect",
+      {
+        a <- steer_agreement(list(integer(0), 1L), list(integer(0), 1L), k = 35)
+        a$pct_agreement == 1 && a$kappa == 1
+      },
+      "the both-empty response contributes to percent agreement but not to kappa")
+```
+
+## Code parsing is defensive
+
+```{r parsing}
+check("3 ground truth", "code order does not matter",
+      identical(steer_parse_codes("33,5,13"), steer_parse_codes("5,13,33")))
+check("3 ground truth", "duplicates collapse",
+      identical(steer_parse_codes("11,11,2"), c(2L, 11L)))
+check("3 ground truth", "out-of-range codes are discarded",
+      identical(steer_parse_codes("5,99,0", k = 35), 5L),
+      "the last defence when a provider ignores its own schema")
+check("3 ground truth", "the same string parses differently under a different k",
+      identical(steer_parse_codes("40", k = 43), 40L) &&
+      length(steer_parse_codes("40", k = 35)) == 0L,
+      "2020 has 35 codes, 2024 has 43")
+```
+
+# Stage 4 — Human-to-human reliability
+
+The same engine, pointed at the two independent coders instead of the model.
+Should reproduce the corrected Table 3.
+
+```{r human-human}
+d <- anes$data
+train_rows <- d[!is.na(d$in_training) & d$in_training == "1" &
+                  !is.na(d$train_coder_data) & d$train_coder_data == "Available", ]
+
+hh <- steer_reliability(
+  train_rows,
+  pred = "train_coder1_codes_35",
+  ref  = "train_coder2_codes_35",
+  codebook = cb, by = "condition", levels = "code"
+)
+kable(hh[c("condition", "n", "kappa", "exact_set", "micro_f1")], digits = 3,
+      caption = "Coder 1 vs Coder 2, 35 topics")
+```
+
+```{r human-human-checks}
+hh_expected <- c("Biden Likes" = 0.656, "Biden Dislikes" = 0.657,
+                 "Trump Likes" = 0.592, "Trump Dislikes" = 0.515)
+for (cd in names(hh_expected)) {
+  got <- hh$kappa[hh$condition == cd]
+  check_near("4 human-human", paste("kappa matches corrected Table 3:", cd),
+             got, hh_expected[[cd]], tol = 0.003)
+}
+```
+
+# Stage 5 — Tasks, prompts and what actually gets sent
+
+```{r prompts}
+task <- steer_task(
+  name = "Biden Likes",
+  question = "What is it that you like about Joe Biden?",
+  rules = paste(
+    "- 'Not Trump' or lesser-of-two-evils logic is code 5.",
+    "- Cognitive sharpness or age-related readiness is code 34.",
+    sep = "\n"
+  )
+)
+task
+
+sys_prompt <- steer_prompt_system(cb, task)
+cat(substr(sys_prompt, 1, 900), "\n...\n")
+```
+
+```{r prompt-checks}
+check("5 prompts", "the survey question reaches the prompt",
+      grepl("like about Joe Biden", sys_prompt, fixed = TRUE))
+check("5 prompts", "condition-specific rules reach the prompt",
+      grepl("lesser-of-two-evils", sys_prompt, fixed = TRUE))
+check("5 prompts", "the label space is stated explicitly",
+      grepl("from 1 to 35", sys_prompt, fixed = TRUE))
+check("5 prompts", "every code appears in the prompt",
+      all(vapply(1:35, function(i) grepl(paste0("\n", i, ") "), sys_prompt, fixed = TRUE), logical(1))))
+
+batch <- data.frame(
+  response_id = c("A1", "A2"),
+  response_text = c("He is not Donald Trump.", "He is honest and experienced."),
+  stringsAsFactors = FALSE
+)
+user_prompt <- steer_prompt_classify(batch, "seed log", task)
+check("5 prompts", "the learning log is carried into the classification prompt",
+      grepl("seed log", user_prompt, fixed = TRUE))
+check("5 prompts", "response text is carried into the classification prompt",
+      grepl("not Donald Trump", user_prompt, fixed = TRUE))
+```
+
+# Stage 6 — Provider layer (nothing is sent)
+
+Requests are built for all three providers and inspected. This verifies the
+schema is attached the way each API expects, without spending anything.
+
+```{r providers}
+schema <- steer_schema_classify(steer_k(cb))
+check("6 providers", "schema enumerates exactly 35 codes",
+      length(schema$properties$classifications$items$properties$codes$items$enum) == 35L)
+
+key_status <- data.frame(
+  provider = c("openai", "anthropic", "google"),
+  env_var = c("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GOOGLE_API_KEY"),
+  stringsAsFactors = FALSE
+)
+key_status$key_set <- vapply(key_status$env_var,
+                             function(v) nzchar(Sys.getenv(v)), logical(1))
+kable(key_status, caption = "Which providers you could run right now")
+
+for (i in seq_len(nrow(key_status))) {
+  nm <- key_status$provider[i]
+  ok <- tryCatch({
+    p <- steer_provider(nm, model = "test-model")
+    req <- steer_request(p, "sys", "usr", schema, "s")
+    inherits(req, "httr2_request") && nzchar(req$url)
+  }, error = function(e) FALSE)
+  check("6 providers", paste("request assembles for", nm), ok)
+}
+
+old_key <- Sys.getenv("OPENAI_API_KEY")
+Sys.unsetenv("OPENAI_API_KEY")
+no_key_ok <- isFALSE(steer_check_provider(steer_provider("openai", model = "m"),
+                                          error = FALSE))
+if (nzchar(old_key)) Sys.setenv(OPENAI_API_KEY = old_key)
+check("6 providers", "a missing key fails before any request is sent", no_key_ok)
+```
+
+# Stage 7 — Full pipeline, offline
+
+The mock provider runs train → classify → validate with no network. Its
+agreement numbers are meaningless by construction; what this proves is that
+your data flows through every stage without error.
+
+```{r mock-pipeline}
+mock <- steer_provider_mock()
+
+training <- anes$training[["Biden Likes"]]
+training
+
+fit <- steer_train(training, mock, batch_size = 10, batches = 3, quiet = TRUE)
+fit
+```
+
+```{r mock-checks}
+check("7 offline run", "training produced a fit", inherits(fit, "steer_fit"))
+check("7 offline run", "three batches ran", nrow(fit$metrics) == 3L)
+check("7 offline run", "every response got a decision",
+      nrow(fit$results) == 30L && all(!is.na(fit$results$exact_match)))
+check("7 offline run", "a learning log was produced", nzchar(fit$learning_log))
+
+# The property that makes this a dialogue rather than 20 independent calls
+tr <- steer_transcript(fit)
+check("7 offline run", "the learning log chains from batch to batch",
+      identical(tr$prior_learning_log[-1],
+                tr$updated_learning_log[-nrow(tr)]),
+      "batch b starts from what batch b-1 wrote")
+check("7 offline run", "batch 1 starts from the task's seed log",
+      identical(tr$prior_learning_log[[1]], attr(training, "steer_task")$seed_log))
+
+kable(fit$metrics[c("batch", "n", "exact_match_rate", "mean_kappa")], digits = 3,
+      caption = "Mock calibration by batch (values are not meaningful)")
+```
+
+## The dialogue itself
+
+```{r dialogue}
+cat("--- learning log going INTO batch 2 ---\n")
+cat(substr(tr$prior_learning_log[[2]], 1, 400), "\n\n")
+cat("--- what the model wrote AFTER batch 2 ---\n")
+cat(substr(tr$updated_learning_log[[2]], 1, 400), "\n")
+```
+
+## Classify and validate
+
+```{r mock-classify}
+full_bl <- anes$full[["Biden Likes"]]
+val_bl  <- anes$validation[["Biden Likes"]]
+
+# 20 arbitrary responses plus 20 that the validation coder also saw, so the
+# validation step has real overlap to score
+small_universe <- rbind(
+  head(full_bl, 20),
+  full_bl[full_bl$response_id %in% head(val_bl$response_id, 20), ]
+)
+small_universe <- small_universe[!duplicated(small_universe$response_id), ]
+n_small <- nrow(small_universe)
+
+coded <- steer_classify(small_universe, fit, id = "response_id",
+                        text = "response_text", batch_size = 20, quiet = TRUE)
+coded
+
+check("7 offline run", "classification returned every response",
+      nrow(coded) == n_small, paste("n =", n_small))
+check("7 offline run", "group roll-up column was added",
+      "ai_groups" %in% names(coded))
+
+v <- steer_validate(coded, val_bl, id = "response_id", codes = "human_codes",
+                    codebook = cb)
+kable(v[c("level", "n", "kappa", "exact_set", "micro_f1")], digits = 3,
+      caption = "Mock validation on the overlap (values are not meaningful)")
+
+check("7 offline run", "validation matched the overlapping responses",
+      is.data.frame(v) && nrow(v) >= 1 && v$n[[1]] > 0,
+      sprintf("scored %d overlapping responses", v$n[[1]]))
+```
+
+## Checkpoint and resume
+
+```{r checkpoint}
+cp <- file.path(tempdir(), "steer_test_checkpoint.rds")
+if (file.exists(cp)) file.remove(cp)
+
+first <- steer_classify(head(small_universe, 20), fit, id = "response_id",
+                        text = "response_text", batch_size = 10,
+                        checkpoint = cp, quiet = TRUE)
+second <- steer_classify(small_universe, fit, id = "response_id",
+                         text = "response_text", batch_size = 10,
+                         checkpoint = cp, resume = TRUE, quiet = TRUE)
+
+check("7 offline run", "a checkpoint file is written", file.exists(cp))
+check("7 offline run", "resuming completes the set without duplicating work",
+      nrow(second) == n_small && sum(duplicated(second$response_id)) == 0L,
+      sprintf("%d rows, %d duplicates", nrow(second), sum(duplicated(second$response_id))))
+```
+
+## Guard rails
+
+```{r guards}
+check("7 offline run", "classifying with a different model warns",
+      {
+        other <- steer_provider_mock(); other$model <- "different-model"
+        w <- tryCatch({
+          steer_classify(head(small_universe, 2), fit, id = "response_id",
+                         text = "response_text", provider = other, quiet = TRUE)
+          FALSE
+        }, warning = function(x) grepl("portability", conditionMessage(x)))
+        isTRUE(w)
+      },
+      "a log trained on one model is not automatically valid for another")
+
+check("7 offline run", "a wrong column name says which one",
+      {
+        e <- tryCatch(
+          steer_training(data.frame(a = 1), "a", "nope", "a", cb, task),
+          error = function(e) conditionMessage(e)
+        )
+        grepl("nope", e, fixed = TRUE)
+      })
+```
+
+# Stage 8 — Live smoke test (optional)
+
+Set `run_live: TRUE` to spend a small amount of real money confirming the API
+path works: `r params$live_batches` batches of `r params$live_batch_size`
+responses, roughly `r params$live_batches * 2` requests.
+
+```{r live, eval = params$run_live}
+live_provider <- steer_provider(params$provider, model = params$model,
+                                reasoning_effort = "medium")
+steer_check_provider(live_provider)
+
+live_fit <- steer_train(
+  training, live_provider,
+  batch_size = params$live_batch_size,
+  batches = params$live_batches,
+  quiet = FALSE
+)
+
+live_agreement <- steer_fit_agreement(live_fit)
+kable(live_agreement[c("n", "kappa", "exact_set", "micro_f1")], digits = 3,
+      caption = "Live calibration on a small slice")
+
+check("8 live", "live training returned results", nrow(live_fit$results) > 0)
+check("8 live", "the live model produced usable codes",
+      mean(nchar(live_fit$results$ai_codes) > 0) > 0.9)
+check("8 live", "agreement is better than chance", live_agreement$kappa > 0.2,
+      sprintf("kappa %.3f on %d responses", live_agreement$kappa, live_agreement$n))
+
+cat("--- final live learning log ---\n")
+cat(substr(live_fit$learning_log, 1, 1500), "\n")
+```
+
+```{r live-skipped, eval = !params$run_live}
+record("8 live", "live API path", NA, "skipped: run_live is FALSE")
+cat("Live test skipped. Set run_live: TRUE in the YAML header to run it.\n")
+```
+
+# Scorecard
+
+```{r scorecard}
+sc <- scorecard()
+summary_tbl <- as.data.frame(table(sc$stage, sc$result))
+names(summary_tbl) <- c("stage", "result", "n")
+summary_tbl <- summary_tbl[summary_tbl$n > 0, ]
+
+n_pass <- sum(sc$result == "PASS", na.rm = TRUE)
+n_fail <- sum(sc$result == "FAIL", na.rm = TRUE)
+
+cat(sprintf("%d passed, %d failed, %d checks total\n", n_pass, n_fail, nrow(sc)))
+kable(summary_tbl, row.names = FALSE, caption = "By stage")
+```
+
+```{r failures}
+fails <- sc[sc$result == "FAIL", ]
+if (nrow(fails)) {
+  kable(fails, row.names = FALSE, caption = "Failures — start here")
+} else {
+  cat("No failures.\n")
+}
+```
+
+```{r full-scorecard}
+kable(sc, row.names = FALSE, caption = "Every check")
+```
+
+```{r session}
+sessionInfo()
+```
