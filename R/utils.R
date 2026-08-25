@@ -21,7 +21,9 @@ steer_parse_codes <- function(x, k = 35L) {
   if (length(x) == 0L) return(integer(0))
   x <- as.character(x)[[1L]]
   if (is.na(x) || !nzchar(trimws(x))) return(integer(0))
-  found <- regmatches(x, gregexpr("[0-9]+", x))[[1L]]
+  # The minus sign is part of the number. Without it "-2" reads as 2, which is
+  # inside 1:k and would be silently accepted.
+  found <- regmatches(x, gregexpr("-?[0-9]+", x))[[1L]]
   if (!length(found)) return(integer(0))
   out <- suppressWarnings(as.integer(found))
   out <- out[!is.na(out) & out >= 1L & out <= as.integer(k)]

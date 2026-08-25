@@ -19,7 +19,6 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-GB
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 Depends:
     R (>= 4.1.0)
 Imports:
@@ -41,3 +40,4 @@ Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://github.com/Geoquinn/steer, https://Geoquinn.github.io/steer/
 BugReports: https://github.com/Geoquinn/steer/issues
+Config/roxygen2/version: 8.1.0

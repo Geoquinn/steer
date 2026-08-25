@@ -106,6 +106,22 @@ steer_training <- function(data, id, text, codes, codebook, task) {
     character(1), USE.NAMES = FALSE
   )
 
+  # Warn about codes the humans used that the codebook cannot express. This
+  # comes before the row filter, because a row whose only codes are out of
+  # range is exactly the row that gets dropped -- diagnosing the mismatch after
+  # discarding the evidence would mean the commonest case never warns at all.
+  raw_all <- unlist(lapply(out$hand_codes_raw, function(v) {
+    if (is.na(v)) return(integer(0))
+    suppressWarnings(as.integer(regmatches(v, gregexpr("-?[0-9]+", v))[[1L]]))
+  }))
+  out_of_range <- sort(unique(raw_all[!is.na(raw_all) & (raw_all < 1L | raw_all > k)]))
+  if (length(out_of_range)) {
+    cli::cli_warn(c(
+      "Expert codes outside 1:{k} were dropped: {.val {out_of_range}}.",
+      i = "If these are real codes, the codebook is the wrong one for this data."
+    ))
+  }
+
   n0 <- nrow(out)
   keep <- !is.na(out$response_text) & nzchar(out$response_text) & nzchar(out$hand_codes)
   dropped <- n0 - sum(keep)
@@ -116,18 +132,6 @@ steer_training <- function(data, id, text, codes, codebook, task) {
     )
   }
   if (!nrow(out)) abort_steer("No usable training rows remain.")
-
-  # Warn about codes the humans used that the codebook cannot express.
-  raw_all <- unlist(lapply(out$hand_codes_raw, function(v) {
-    as.integer(regmatches(v, gregexpr("[0-9]+", v))[[1L]])
-  }))
-  out_of_range <- sort(unique(raw_all[!is.na(raw_all) & (raw_all < 1L | raw_all > k)]))
-  if (length(out_of_range)) {
-    cli::cli_warn(c(
-      "Expert codes outside 1:{k} were dropped: {.val {out_of_range}}.",
-      i = "If these are real codes, the codebook is the wrong one for this data."
-    ))
-  }
 
   structure(
     out[c("response_id", "response_text", "hand_codes")],

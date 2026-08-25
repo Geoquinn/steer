@@ -86,11 +86,15 @@ steer_train <- function(training,
 
   for (b in seq_along(idx)) {
     batch <- dat[idx[[b]], , drop = FALSE]
+    prior_log <- learning_log
 
-    # 1. blind classification
+    # 1. blind classification. The prompt is built here rather than inside the
+    # transcript tibble below: tibble() evaluates its arguments in a data mask,
+    # where `batch` would resolve to the column of batch numbers rather than to
+    # this data frame.
+    class_prompt <- steer_prompt_classify(batch, prior_log, task)
     call_c <- steer_call(
-      provider, system_prompt,
-      steer_prompt_classify(batch, learning_log, task),
+      provider, system_prompt, class_prompt,
       schema_c, "steer_classification"
     )
     coded <- steer_parse_classifications(call_c$parsed, k)
@@ -99,10 +103,9 @@ steer_train <- function(training,
     # 2. reveal the human codes and let the model revise its own instructions
     call_l <- steer_call(
       provider, system_prompt,
-      steer_prompt_learn(scored, learning_log, task),
+      steer_prompt_learn(scored, prior_log, task),
       schema_l, "steer_learning_update"
     )
-    prior_log <- learning_log
     learning_log <- safe_chr(call_l$parsed$updated_learning_log %||% learning_log)
 
     results[[b]] <- scored
@@ -110,7 +113,7 @@ steer_train <- function(training,
     transcript[[b]] <- tibble::tibble(
       batch = b,
       prior_learning_log = prior_log,
-      classification_prompt = steer_prompt_classify(batch, prior_log, task),
+      classification_prompt = class_prompt,
       classification_json = call_c$raw,
       learning_json = call_l$raw,
       batch_summary = safe_chr(call_l$parsed$batch_summary),

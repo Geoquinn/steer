@@ -62,15 +62,14 @@ steer_mock_responder <- function(seed = NULL) {
       ))
     }
 
-    ids <- regmatches(user_prompt, gregexpr('(?<="response_id"\\s?:\\s?")[^"]+', user_prompt, perl = TRUE))[[1L]]
-    if (!length(ids)) {
-      ids <- regmatches(user_prompt, gregexpr("(?<=response_id: )[^\\n]+", user_prompt, perl = TRUE))[[1L]]
-    }
-    ids <- trimws(ids)
+    ids <- mock_extract_field(user_prompt, "response_id")
     k <- mock_k_from_schema(schema)
     labels <- mock_labels_from_prompt(system_prompt, k)
 
-    texts <- mock_texts_from_prompt(user_prompt, length(ids))
+    texts <- mock_extract_field(user_prompt, "response_text")
+    if (length(texts) < length(ids)) {
+      texts <- c(texts, rep("", length(ids) - length(texts)))
+    }
     classifications <- lapply(seq_along(ids), function(i) {
       codes <- mock_match_codes(texts[[i]] %||% "", labels)
       if (!length(codes)) codes <- 1L
@@ -114,16 +113,31 @@ mock_labels_from_prompt <- function(system_prompt, k) {
   out
 }
 
+#' Pull a named field out of either prompt shape
+#'
+#' Deliberately avoids lookbehind. PCRE requires a lookbehind assertion to be
+#' fixed length, so a pattern like `(?<="id"\\s?:\\s?")` is not merely slow --
+#' it is rejected outright and `gregexpr()` throws. Matching the whole
+#' `"field": "value"` pair and then keeping the capture group does the same job
+#' with the default engine.
+#'
+#' @param txt The prompt.
+#' @param field Field name to extract.
+#' @return A character vector, one element per occurrence.
 #' @keywords internal
-mock_texts_from_prompt <- function(user_prompt, n) {
-  t1 <- regmatches(user_prompt,
-                   gregexpr('(?<="response_text"\\s?:\\s?")[^"]*', user_prompt, perl = TRUE))[[1L]]
-  if (!length(t1)) {
-    t1 <- regmatches(user_prompt,
-                     gregexpr("(?<=response_text: )[^\\n]*", user_prompt, perl = TRUE))[[1L]]
-  }
-  if (length(t1) < n) t1 <- c(t1, rep("", n - length(t1)))
-  t1[seq_len(n)]
+mock_extract_field <- function(txt, field) {
+  # JSON form, produced by steer_prompt_classify()
+  pat <- paste0('"', field, '"[ ]*:[ ]*"([^"]*)"')
+  hits <- regmatches(txt, gregexpr(pat, txt))[[1L]]
+  if (length(hits)) return(trimws(sub(pat, "\\1", hits)))
+
+  # plain-text form, produced by steer_prompt_apply()
+  lines <- strsplit(txt, "\n", fixed = TRUE)[[1L]]
+  prefix <- paste0("^", field, ": ")
+  idx <- grep(prefix, lines)
+  if (length(idx)) return(trimws(sub(prefix, "", lines[idx])))
+
+  character(0)
 }
 
 #' @keywords internal

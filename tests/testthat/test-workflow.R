@@ -115,6 +115,17 @@ test_that("the learning log is carried forward, not reset each batch", {
                attr(tr, "steer_task")$seed_log)
 })
 
+test_that("the transcript records the prompt that was actually sent", {
+  # Regression guard: the prompt used to be built inside the transcript
+  # `tibble()` call, where the data mask resolved `batch` to the batch-number
+  # column rather than to the batch itself.
+  fit <- steer_train(demo_training(10), steer_provider_mock(),
+                     batch_size = 5, batches = 2, quiet = TRUE)
+  expect_match(fit$transcript$classification_prompt[[1]], "R001", fixed = TRUE)
+  expect_match(fit$transcript$classification_prompt[[2]], "R006", fixed = TRUE)
+  expect_false(grepl("R006", fit$transcript$classification_prompt[[1]], fixed = TRUE))
+})
+
 test_that("the manifest records what produced the run", {
   fit <- steer_train(demo_training(10), steer_provider_mock(),
                      batch_size = 5, batches = 2, quiet = TRUE)

@@ -225,7 +225,11 @@ as_code_list <- function(x, k) {
 
 #' @keywords internal
 harmonic <- function(p, r) {
-  if (is.na(p) || is.na(r) || (p + r) == 0) return(NA_real_)
+  # NA is reserved for genuinely undefined: a precision or recall with no
+  # denominator. Two defined zeros are a real zero -- the model and the human
+  # agreed on nothing, which is a score, not a missing value.
+  if (is.na(p) || is.na(r)) return(NA_real_)
+  if ((p + r) == 0) return(0)
   2 * p * r / (p + r)
 }
 
