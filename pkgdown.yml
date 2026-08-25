@@ -1,0 +1,9 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  steer: steer.html
+last_built: 2026-08-25T01:20Z
+urls:
+  reference: https://Geoquinn.github.io/steer/reference
+  article: https://Geoquinn.github.io/steer/articles
