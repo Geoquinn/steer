@@ -22,9 +22,9 @@ what the model actually reads.}
 \item{code, label, criteria}{Column names in \code{x}. Defaults follow the names
 used by \code{\link[=steer_codebook_template]{steer_codebook_template()}}.}
 
-\item{group, group_label}{Optional column names giving a coarser grouping
-(the nine ANES major categories, for example). When supplied, agreement can
-be reported at both levels.}
+\item{group, group_label}{Optional column names giving a coarser grouping --
+the handful of themes a few dozen fine-grained codes roll up into. When
+supplied, agreement can be reported at both levels.}
 
 \item{name}{A short identifier for this codebook, used in manifests and
 printed output.}
@@ -33,10 +33,11 @@ printed output.}
 An object of class \code{steer_codebook}.
 }
 \description{
-A codebook is the fixed, theory-driven scheme the model is asked to apply.
-It is the one object that changes between election years -- 35 topic codes in
-the 2020 ANES scheme, 43 in 2024 -- so everything downstream reads the label
-space from here rather than hard-coding it.
+A codebook is the fixed, theory-driven scheme the model is asked to apply:
+the categories you would hand a human coder, written out so a model can read
+them. It is the object most likely to differ between two studies, or between
+two waves of the same one, so everything downstream reads the label space
+from here rather than hard-coding it.
 }
 \details{
 Codes must be the consecutive integers \code{1:k}. That is a deliberate

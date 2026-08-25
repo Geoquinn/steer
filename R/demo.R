@@ -31,25 +31,25 @@ steer_demo <- function() {
   )
   task <- steer_task(
     name = "demo",
-    question = "What is it that you like about the candidate?",
+    question = "What do you value most about working here?",
     rules = "- Use code 1 only when no more specific reason is given."
   )
 
   training_df <- data.frame(
     id = sprintf("T%02d", 1:12),
     text = c(
-      "she is a good person",
-      "his tax policy and economic plan",
-      "her personality and temperament",
-      "policy on taxes plus a good person",
-      "he seems decent",
-      "the economic policy is sound",
-      "strong personality, gets things done",
-      "good person with sensible policy",
+      "it is a good place to work",
+      "the flexible leave policy",
+      "my manager has a calm personality",
+      "the leave policy, and it is a good place",
+      "it suits me well enough",
+      "the remote working policy is sensible",
+      "a steady personality in a crisis",
+      "a good place with a sensible policy",
       "nothing in particular",
-      "her policy on the economy",
-      "a decent and honest personality",
-      "sound policy and a good person"
+      "their policy on training and study",
+      "an honest and open personality",
+      "sound policy and a good place to be"
     ),
     codes = c("1", "2", "3", "1,2", "1", "2", "3", "1,2",
               "1", "2", "3", "1,2"),
@@ -59,13 +59,13 @@ steer_demo <- function() {
   responses <- data.frame(
     id = sprintf("R%02d", 1:8),
     text = c(
-      "a good person overall",
-      "policy on tax",
-      "his personality",
-      "good person, good policy",
-      "she is decent",
-      "the tax plan",
-      "strong personality",
+      "a good place overall",
+      "the policy on leave",
+      "my manager's personality",
+      "good place, good policy",
+      "it suits me",
+      "the training policy",
+      "a steady personality",
       "nothing specific"
     ),
     stringsAsFactors = FALSE

@@ -268,34 +268,58 @@ steer_call <- function(provider, system_prompt, user_prompt, schema, schema_name
   last_error <- NULL
 
   for (attempt in seq_len(provider$max_tries)) {
-    result <- tryCatch({
+    # Only transport failures are caught here -- DNS, timeout, TLS. Status
+    # codes are decided below, in plain control flow, so that a permanent
+    # failure cannot be mistaken for a transient one by condition dispatch.
+    resp <- tryCatch({
       req <- steer_request(provider, system_prompt, user_prompt, schema, schema_name)
-      resp <- httr2::req_perform(httr2::req_error(req, is_error = function(r) FALSE))
-      status <- httr2::resp_status(resp)
-
-      if (status == 429L || status >= 500L) {
-        wait <- suppressWarnings(as.numeric(httr2::resp_header(resp, "retry-after")))
-        if (is.na(wait)) wait <- min(60, 2^attempt)
-        if (!quiet) cli::cli_alert_info("HTTP {status}; waiting {round(wait)}s")
-        Sys.sleep(wait)
-        stop("retryable status ", status, call. = FALSE)
-      }
-      if (status >= 400L) {
-        abort_steer(paste0(
-          "Provider returned HTTP ", status, ".\n",
-          substr(httr2::resp_body_string(resp), 1, 500)
-        ), class = "steer_api_error")
-      }
-
-      body <- httr2::resp_body_json(resp, simplifyVector = FALSE)
-      list(parsed = steer_extract(provider, body),
-           raw = httr2::resp_body_string(resp))
-    }, steer_api_error = function(e) stop(e), error = function(e) {
+      httr2::req_perform(httr2::req_error(req, is_error = function(r) FALSE))
+    }, error = function(e) {
       last_error <<- e
       NULL
     })
 
-    if (!is.null(result)) return(result)
+    if (is.null(resp)) {
+      if (attempt < provider$max_tries) Sys.sleep(min(30, 2^attempt))
+      next
+    }
+
+    status <- httr2::resp_status(resp)
+    body_txt <- tryCatch(httr2::resp_body_string(resp), error = function(e) "")
+
+    # Rate limits and server faults are transient. Wait them out.
+    if (status == 429L || status >= 500L) {
+      wait <- suppressWarnings(as.numeric(httr2::resp_header(resp, "retry-after")))
+      if (is.na(wait)) wait <- min(60, 2^attempt)
+      if (attempt < provider$max_tries) {
+        if (!quiet) cli::cli_alert_info("HTTP {status}; waiting {round(wait)}s")
+        Sys.sleep(wait)
+        next
+      }
+      abort_steer(paste0(
+        "Provider returned HTTP ", status, " on all ", provider$max_tries,
+        " attempts.\n", substr(body_txt, 1, 500)
+      ), class = "steer_api_error")
+    }
+
+    # Any other 4xx is the request's own fault -- the model name, the key, the
+    # schema. A retry sends a byte-identical request and gets a byte-identical
+    # refusal, so stop now and show what the provider objected to.
+    if (status >= 400L) {
+      abort_steer(paste0(
+        "Provider returned HTTP ", status, ". Retrying will not help; the ",
+        "request itself was rejected.\n", substr(body_txt, 1, 500)
+      ), class = "steer_api_error")
+    }
+
+    parsed <- tryCatch(
+      steer_extract(provider, httr2::resp_body_json(resp, simplifyVector = FALSE)),
+      error = function(e) {
+        last_error <<- e
+        NULL
+      }
+    )
+    if (!is.null(parsed)) return(list(parsed = parsed, raw = body_txt))
     if (attempt < provider$max_tries) Sys.sleep(min(30, 2^attempt))
   }
 

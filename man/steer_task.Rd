@@ -7,10 +7,11 @@
 steer_task(name, question, rules = "", seed_log = NULL, focus = "")
 }
 \arguments{
-\item{name}{Short identifier, e.g. \code{"Harris Likes"}.}
+\item{name}{Short identifier, e.g. \code{"Reasons for leaving"}.}
 
-\item{question}{The survey question in plain words. Appears in the prompt so
-the model knows what the text is answering.}
+\item{question}{The prompt the text is responding to, in plain words --
+a survey item, an interview question, a review form's field label. Appears
+in the request so the model knows what it is reading.}
 
 \item{rules}{Condition-specific coding rules, one per line, each beginning
 with \verb{- }. This is where the boundary cases live: which code wins when a
@@ -27,15 +28,14 @@ distinctions this task keeps getting wrong.}
 An object of class \code{steer_task}.
 }
 \description{
-A task is everything that varies between the questions sharing one codebook.
-In the ANES design that is four tasks -- likes and dislikes for each of two
-candidates -- differing only in their wording and their boundary rules. Four
-near-identical scripts collapse into four short task objects.
+A task is everything that varies between the prompts sharing one codebook:
+the question the text answers, and the boundary rules specific to it. Several
+near-identical scripts collapse into several short task objects.
 }
 \examples{
 steer_task(
-  name = "Harris Likes",
-  question = "What is it that you like about Kamala Harris?",
-  rules = "- Treat 'not Trump' as a comparative reason, not a general one."
+  name = "Reasons for leaving",
+  question = "Why did you decide to leave your last job?",
+  rules = "- 'No room to grow' is progression, not management."
 )
 }

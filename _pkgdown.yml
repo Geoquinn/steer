@@ -14,7 +14,8 @@ reference:
   desc: One implementation, used at every stage.
   contents: [steer_agreement, steer_reliability, steer_code_diagnostics,
              steer_fit_agreement, steer_drift]
-- title: Codebooks across years
+- title: Working with codebooks
+  desc: Inspect a scheme, roll codes up, match two schemes to each other.
   contents: [steer_k, steer_codebook_text, steer_to_group, steer_crosswalk,
              steer_codebook_template]
 - title: Providers
@@ -28,6 +29,8 @@ reference:
 - title: Utilities
   contents: [steer_parse_codes, steer_codes_to_string, steer_score_batch,
              steer_parse_classifications]
-- title: ANES workbooks
-  desc: Readers for the consolidated project workbooks.
-  contents: [steer_read_unified, steer_archived_validation]
+- title: ANES project scaffolding
+  desc: >
+    Convenience readers for one study's consolidated workbooks. Not part of the
+    general interface; everything above works without them.
+  contents: [steer_read_anes, steer_anes_validation]

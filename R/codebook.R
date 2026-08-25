@@ -1,9 +1,10 @@
 #' Create a codebook
 #'
-#' A codebook is the fixed, theory-driven scheme the model is asked to apply.
-#' It is the one object that changes between election years -- 35 topic codes in
-#' the 2020 ANES scheme, 43 in 2024 -- so everything downstream reads the label
-#' space from here rather than hard-coding it.
+#' A codebook is the fixed, theory-driven scheme the model is asked to apply:
+#' the categories you would hand a human coder, written out so a model can read
+#' them. It is the object most likely to differ between two studies, or between
+#' two waves of the same one, so everything downstream reads the label space
+#' from here rather than hard-coding it.
 #'
 #' Codes must be the consecutive integers `1:k`. That is a deliberate
 #' restriction: the structured-output schema sent to the provider constrains the
@@ -17,9 +18,9 @@
 #'   what the model actually reads.
 #' @param code,label,criteria Column names in `x`. Defaults follow the names
 #'   used by [steer_codebook_template()].
-#' @param group,group_label Optional column names giving a coarser grouping
-#'   (the nine ANES major categories, for example). When supplied, agreement can
-#'   be reported at both levels.
+#' @param group,group_label Optional column names giving a coarser grouping --
+#'   the handful of themes a few dozen fine-grained codes roll up into. When
+#'   supplied, agreement can be reported at both levels.
 #' @param name A short identifier for this codebook, used in manifests and
 #'   printed output.
 #'
@@ -154,9 +155,9 @@ steer_codebook_template <- function() {
     code = 1:3,
     label = c("General", "Policy", "Personality"),
     criteria = c(
-      "A generic evaluative statement with no more specific reason.",
-      "Any reference to a policy position, issue stand or programme.",
-      "Any reference to the candidate's character, ability or temperament."
+      "A generic evaluative statement giving no more specific reason.",
+      "Any reference to a policy, rule, programme or institutional decision.",
+      "Any reference to an individual's character, ability or temperament."
     ),
     group = c(3L, 1L, 2L),
     group_label = c("Miscellaneous", "Policy", "Traits")

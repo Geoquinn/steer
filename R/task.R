@@ -1,13 +1,13 @@
 #' Define a coding task
 #'
-#' A task is everything that varies between the questions sharing one codebook.
-#' In the ANES design that is four tasks -- likes and dislikes for each of two
-#' candidates -- differing only in their wording and their boundary rules. Four
-#' near-identical scripts collapse into four short task objects.
+#' A task is everything that varies between the prompts sharing one codebook:
+#' the question the text answers, and the boundary rules specific to it. Several
+#' near-identical scripts collapse into several short task objects.
 #'
-#' @param name Short identifier, e.g. `"Harris Likes"`.
-#' @param question The survey question in plain words. Appears in the prompt so
-#'   the model knows what the text is answering.
+#' @param name Short identifier, e.g. `"Reasons for leaving"`.
+#' @param question The prompt the text is responding to, in plain words --
+#'   a survey item, an interview question, a review form's field label. Appears
+#'   in the request so the model knows what it is reading.
 #' @param rules Condition-specific coding rules, one per line, each beginning
 #'   with `- `. This is where the boundary cases live: which code wins when a
 #'   response mentions the running mate, when a comparison to the opponent is
@@ -20,9 +20,9 @@
 #' @return An object of class `steer_task`.
 #' @examples
 #' steer_task(
-#'   name = "Harris Likes",
-#'   question = "What is it that you like about Kamala Harris?",
-#'   rules = "- Treat 'not Trump' as a comparative reason, not a general one."
+#'   name = "Reasons for leaving",
+#'   question = "Why did you decide to leave your last job?",
+#'   rules = "- 'No room to grow' is progression, not management."
 #' )
 #' @export
 steer_task <- function(name,

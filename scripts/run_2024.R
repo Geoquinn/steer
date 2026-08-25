@@ -45,7 +45,7 @@ rules <- list(
 )
 
 # --- load -------------------------------------------------------------------
-anes <- steer_read_unified(WORKBOOK, year = 2024, rules = rules)
+anes <- steer_read_anes(WORKBOOK, year = 2024, rules = rules)
 conditions <- names(anes$training)
 
 cat("Codebook:", steer_k(anes$codebook), "codes\n")
@@ -54,7 +54,7 @@ print(vapply(anes$training, nrow, integer(1)))
 # --- regression check: no API needed ----------------------------------------
 # Reproduces the published validation table from the archived codes. If this
 # stops matching, something upstream changed.
-archived <- steer_archived_validation(anes)
+archived <- steer_anes_validation(anes)
 print(archived[c("condition", "level", "n", "kappa", "micro_f1")])
 write.csv(archived, file.path(OUT_DIR, "archived_validation.csv"), row.names = FALSE)
 

@@ -22,12 +22,12 @@ A one-row tibble: \code{n}, \code{pct_agreement}, \code{kappa}, \code{exact_set}
 \code{mean_pred_codes}, \code{mean_ref_codes}.
 }
 \description{
-Open-ended coding is a multi-label problem: one response can carry a policy
-reason, a character judgment and a comparison to the other candidate at once.
-Single-label statistics do not apply, so \code{steer_agreement()} reports the
-family of measures that do, computed by one implementation used at every
+Open-ended coding is a multi-label problem: one passage can carry a
+complaint about pay, a judgment about a manager and a reference to workload
+at once. Single-label statistics do not apply, so \code{steer_agreement()} reports
+the family of measures that do, computed by one implementation used at every
 stage of the workflow -- human against human, model against the reconciled
-standard, and the finished database against held-out human coding.
+standard, and the finished corpus against held-out human coding.
 }
 \details{
 Two conventions are fixed here, because leaving them implicit is how a

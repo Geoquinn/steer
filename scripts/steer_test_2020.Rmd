@@ -13,8 +13,9 @@ output:
 params:
   workbook:   "2020_Open_Ended_Class.xlsx"
   run_live:   FALSE          # TRUE spends real tokens on a small slice
-  provider:   "openai"
-  model:      "gpt-5.5"
+  provider:   "openai"       # openai | anthropic | google
+  model:      "SET_ME"       # a model your own key can reach; see steer_live_check.R
+  reasoning_effort: ""       # "" for most models; "medium" for a reasoning model
   live_batches: 2
   live_batch_size: 5
 ---
@@ -88,7 +89,7 @@ exports <- getNamespaceExports("steer")
 core <- c("steer_codebook", "steer_task", "steer_training", "steer_provider",
           "steer_provider_mock", "steer_train", "steer_classify",
           "steer_validate", "steer_agreement", "steer_reliability",
-          "steer_read_unified", "steer_drift", "steer_transcript")
+          "steer_read_anes", "steer_drift", "steer_transcript")
 missing_fns <- setdiff(core, exports)
 check("1 environment", "all core functions are exported",
       length(missing_fns) == 0,
@@ -108,7 +109,7 @@ data.frame(
 # Stage 2 — Codebook and data ingestion
 
 ```{r ingest}
-anes <- steer_read_unified(params$workbook, year = 2020)
+anes <- steer_read_anes(params$workbook, year = 2020)
 cb <- anes$codebook
 cb
 ```
@@ -137,7 +138,7 @@ sizes <- data.frame(
   full       = vapply(anes$full, nrow, integer(1)),
   row.names  = NULL
 )
-kable(sizes, caption = "Rows delivered by steer_read_unified()")
+kable(sizes, caption = "Rows delivered by steer_read_anes()")
 
 check("2 ingest", "training sets are the expected 200 per condition (199 where a gold code is blank)",
       all(sizes$training >= 199 & sizes$training <= 200))
@@ -157,12 +158,12 @@ check("2 ingest", "an empty code set rolls up to an empty group set",
 
 # Stage 3 — Metrics against published ground truth
 
-This is the test that matters. `steer_archived_validation()` scores the archived
+This is the test that matters. `steer_anes_validation()` scores the archived
 AI codes against the held-out human coding using the package's own
 `steer_agreement()`. The expected values are Table 7 of the manuscript.
 
 ```{r ground-truth}
-archived <- steer_archived_validation(anes)
+archived <- steer_anes_validation(anes)
 
 expected <- data.frame(
   condition = rep(c("Biden Likes", "Biden Dislikes", "Trump Likes", "Trump Dislikes"), each = 2),
@@ -464,9 +465,14 @@ Set `run_live: TRUE` to spend a small amount of real money confirming the API
 path works: `r params$live_batches` batches of `r params$live_batch_size`
 responses, roughly `r params$live_batches * 2` requests.
 
-```{r live, eval = params$run_live}
-live_provider <- steer_provider(params$provider, model = params$model,
-                                reasoning_effort = "medium")
+```{r live, eval = isTRUE(params$run_live)}
+live_provider <- steer_provider(
+  params$provider,
+  model = params$model,
+  # Only send the reasoning control to a model that exposes it; a model
+  # that does not will reject the request outright.
+  reasoning_effort = if (nzchar(params$reasoning_effort)) params$reasoning_effort else NULL
+)
 steer_check_provider(live_provider)
 
 live_fit <- steer_train(
@@ -490,7 +496,7 @@ cat("--- final live learning log ---\n")
 cat(substr(live_fit$learning_log, 1, 1500), "\n")
 ```
 
-```{r live-skipped, eval = !params$run_live}
+```{r live-skipped, eval = !isTRUE(params$run_live)}
 record("8 live", "live API path", NA, "skipped: run_live is FALSE")
 cat("Live test skipped. Set run_live: TRUE in the YAML header to run it.\n")
 ```

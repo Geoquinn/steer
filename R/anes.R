@@ -1,12 +1,19 @@
-#' Read a unified open-ended workbook
+#' Read a consolidated ANES open-ended workbook
 #'
-#' Convenience reader for the consolidated workbooks produced for this project
-#' (`2020_Open_Ended_Class.xlsx`, `2024_Open_Ended_Class.xlsx`). It returns the
-#' codebook, the four tasks, and the training, validation and full-universe
-#' slices already wired together, so a year can be re-run in a handful of lines.
+#' A convenience wrapper, not the way into the package. It assembles the same
+#' objects you would build yourself with [steer_codebook()], [steer_task()] and
+#' [steer_training()], but reads them from the consolidated workbooks produced
+#' for one specific project (`2020_Open_Ended_Class.xlsx`,
+#' `2024_Open_Ended_Class.xlsx`), whose sheet names, identifier column and
+#' condition labels it knows about.
 #'
-#' The two years differ only in the size of the code space and the names of the
-#' conditions, which is exactly the difference the package is built to absorb.
+#' If you are coding your own text, ignore this function entirely and build the
+#' four objects directly -- see `vignette("steer")`. Nothing else in the package
+#' assumes an ANES layout, or a survey.
+#'
+#' The two supported years differ only in the size of the code space and the
+#' names of the conditions, which is exactly the difference the general
+#' interface is built to absorb.
 #'
 #' @param path Path to the workbook.
 #' @param year `2020` or `2024`. Determines the code-column suffix and the
@@ -19,10 +26,10 @@
 #'   and `data`.
 #'
 #' @examplesIf requireNamespace("readxl", quietly = TRUE) && file.exists("2020_Open_Ended_Class.xlsx")
-#' anes <- steer_read_unified("2020_Open_Ended_Class.xlsx", year = 2020)
+#' anes <- steer_read_anes("2020_Open_Ended_Class.xlsx", year = 2020)
 #' anes$codebook
 #' @export
-steer_read_unified <- function(path, year = c(2020, 2024),
+steer_read_anes <- function(path, year = c(2020, 2024),
                                rules = NULL, seed_logs = NULL, focus = NULL) {
   if (!requireNamespace("readxl", quietly = TRUE)) {
     abort_steer("Reading a workbook needs the readxl package: install.packages('readxl')")
@@ -125,17 +132,21 @@ steer_read_unified <- function(path, year = c(2020, 2024),
        training = training, validation = validation, full = full, data = raw)
 }
 
-#' Reproduce the archived validation statistics for a year
+#' Reproduce the archived ANES validation statistics for a year
 #'
-#' Scores the archived AI codes in a unified workbook against its held-out human
-#' coding, without calling any API. Use it as a regression test: if this stops
-#' matching the published numbers, something upstream changed.
+#' Scores the archived AI codes in a consolidated workbook against its held-out
+#' human coding, without calling any API. Use it as a regression test: if this
+#' stops matching the published numbers, something upstream changed.
 #'
-#' @param anes The list returned by [steer_read_unified()].
+#' Like [steer_read_anes()], this is project-specific scaffolding. The general
+#' equivalent is [steer_validate()], which takes any coded data and any
+#' human-coded reference.
+#'
+#' @param anes The list returned by [steer_read_anes()].
 #' @param conditions Which conditions to score. Defaults to all.
 #' @return A tibble of agreement statistics, one row per condition and level.
 #' @export
-steer_archived_validation <- function(anes, conditions = NULL) {
+steer_anes_validation <- function(anes, conditions = NULL) {
   conds <- conditions %||% names(anes$full)
   rows <- lapply(conds, function(cd) {
     full <- anes$full[[cd]]

@@ -11,8 +11,9 @@ steer_prompt_system <- function(codebook, task) {
   k <- steer_k(codebook)
   rules <- if (nzchar(task$rules)) paste0(task$rules, "\n") else ""
   paste0(
-    "You are an expert research assistant coding open-ended survey responses.\n\n",
-    "Survey question: ", task$question, "\n\n",
+    "You are an expert research assistant applying a fixed codebook to ",
+    "open-ended text.\n\n",
+    "The text responds to: ", task$question, "\n\n",
     "Task: multi-label topic classification using exactly the ", k,
     "-code codebook below.\n\n",
     "Coding rules:\n",

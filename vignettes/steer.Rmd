@@ -15,8 +15,9 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(steer)
 ```
 
-Applying a codebook to thousands of open-ended survey responses used to mean
-choosing between two bad options: pay for months of manual coding, or use an
+Applying a codebook to thousands of open-ended responses -- survey items,
+interview transcripts, case notes, free-text feedback -- used to mean choosing
+between two bad options: pay for months of manual coding, or use an
 unsupervised method whose categories do not match your codebook. `steer` takes
 a third route. Expert coders do a few hundred responses; the model is calibrated
 against them batch by batch; the calibrated model does the rest; and held-out
@@ -40,14 +41,13 @@ codebook <- steer_codebook(
 codebook
 ```
 
-**A task** is what varies between questions that share one codebook. In a study
-with four candidate-evaluation questions, that is four tasks and one codebook --
-not four scripts.
+**A task** is what varies between questions that share one codebook. A study
+with four open-ended items is four tasks and one codebook -- not four scripts.
 
 ```{r}
 task <- steer_task(
   name     = "demo",
-  question = "What is it that you like about the candidate?",
+  question = "What do you value most about working here?",
   rules    = "- Use code 1 only when no more specific reason is given."
 )
 ```
@@ -166,10 +166,11 @@ run_b <- data.frame(response_id = c("1", "2"), ai_codes = c("1", "3"))
 steer_drift(run_a, run_b, codebook = codebook)
 ```
 
-## Moving between years
+## Moving between waves
 
-Codes get renumbered between waves of a survey. Match codebooks on labels, never
-on numbers:
+Schemes get renumbered between waves, between projects, and between the version
+your coders trained on and the version they used. Match codebooks on labels,
+never on numbers:
 
 ```{r}
 old <- steer_codebook(steer_codebook_template(), name = "2020")

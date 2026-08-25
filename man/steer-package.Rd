@@ -4,7 +4,7 @@
 \name{steer-package}
 \alias{steer}
 \alias{steer-package}
-\title{steer: human-supervised LLM classification of open-ended survey text}
+\title{steer: human-supervised LLM classification of open-ended text}
 \description{
 Four objects and four verbs.
 }
@@ -15,12 +15,14 @@ at a model; \code{\link[=steer_training]{steer_training()}} wraps your expert-co
 
 \strong{Verbs.} \code{\link[=steer_train]{steer_train()}} calibrates the model batch by batch against the
 expert standard, \code{\link[=steer_classify]{steer_classify()}} applies the calibrated learning log to
-the full response universe, \code{\link[=steer_validate]{steer_validate()}} scores the result against
+the rest of the corpus, \code{\link[=steer_validate]{steer_validate()}} scores the result against
 held-out human coding, and \code{\link[=steer_reliability]{steer_reliability()}} produces the agreement
 tables.
 
-Nothing in the package assumes an ANES layout, a particular number of codes,
-or a particular provider. What it does assume is the research design: expert
+Nothing in the package assumes a particular source of text, a particular
+number of codes, or a particular provider. Survey responses, interview
+transcripts, case notes and free-text feedback are all the same shape of
+problem here. What the package does assume is the research design: expert
 coding first, calibration second, held-out validation third.
 }
 \seealso{
